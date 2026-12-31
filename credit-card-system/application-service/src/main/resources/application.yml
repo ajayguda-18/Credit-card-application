@@ -1,0 +1,30 @@
+server:
+  port: ${SERVER_PORT:8085}
+
+spring:
+  application:
+    name: application-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/application_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+services:
+  customer-url: ${CUSTOMER_SERVICE_URL:http://localhost:8081}
+  credit-rating-url: ${CREDIT_RATING_SERVICE_URL:http://localhost:8082}
+  decision-url: ${DECISION_SERVICE_URL:http://localhost:8083}
+  audit-url: ${AUDIT_SERVICE_URL:http://localhost:8084}
+
+# Optional Kafka topic naming for future async audit integration
+messaging:
+  mode: ${MESSAGING_MODE:http}
+  kafka:
+    audit-topic: ${KAFKA_AUDIT_TOPIC:credit-card.audit-events}

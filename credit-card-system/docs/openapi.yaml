@@ -1,0 +1,227 @@
+openapi: 3.0.3
+info:
+  title: AuraBank CardFlow — Credit Card Application System API
+  version: 1.0.0
+  description: |
+    Unified API Gateway surface for the hackathon Credit Card Application System.
+    All card references in the demo workflow are fictional and nonfunctional.
+servers:
+  - url: http://localhost:8080
+    description: Local API Gateway
+paths:
+  /api/gateway/health:
+    get:
+      summary: Aggregated health check across all downstream microservices
+      responses:
+        "200":
+          description: Health report
+  /api/applications:
+    get:
+      summary: List credit card applications
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [SUBMITTED, APPROVED, DOCUMENTS_REQUIRED, MANUAL_REVIEW, DECLINED]
+      responses:
+        "200":
+          description: List of applications
+    post:
+      summary: Submit a new credit card application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitApplicationRequest"
+      responses:
+        "201":
+          description: Application evaluated and created
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+  /api/applications/{id}:
+    get:
+      summary: Get application by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Application details
+        "404":
+          description: Not found
+  /api/applications/{id}/audit:
+    get:
+      summary: Get chronological audit events for an application
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of audit events
+  /api/applications/{id}/decision:
+    patch:
+      summary: Override application decision and emit DECISION_CHANGED audit event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated application
+  /api/applications/{id}/card/issue:
+    post:
+      summary: Issue a fictional nonfunctional demo card reference
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated application with demo card reference
+  /api/applications/{id}/card/dispatch:
+    post:
+      summary: Mark demo card as dispatched
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated application
+  /api/applications/{id}/card/activate:
+    post:
+      summary: Activate demo card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated application
+  /api/applications/{id}/card/pin-change/initiate:
+    post:
+      summary: Start first-time PIN change demo stage (no PIN collected)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated application
+  /api/applications/{id}/card/pin-change/complete:
+    post:
+      summary: Complete first-time PIN change demo stage (no PIN stored)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated application
+  /api/credit-ratings/evaluate:
+    post:
+      summary: Evaluate existing credit score or hackathon fallback rules
+      responses:
+        "200":
+          description: Credit rating response
+  /api/credit-ratings/rules:
+    get:
+      summary: Retrieve fallback rule priority policy
+      responses:
+        "200":
+          description: Scoring rule list
+  /api/decisions/evaluate:
+    post:
+      summary: Map credit score to card tier and credit limit
+      responses:
+        "200":
+          description: Decision outcome
+  /api/decisions/matrix:
+    get:
+      summary: Retrieve decision tier matrix
+      responses:
+        "200":
+          description: Decision matrix
+  /api/audits/events:
+    get:
+      summary: List audit events
+      responses:
+        "200":
+          description: Audit event list
+    post:
+      summary: Record an audit event
+      responses:
+        "201":
+          description: Created audit event
+components:
+  schemas:
+    SubmitApplicationRequest:
+      type: object
+      required:
+        - fullName
+        - email
+        - phone
+        - dateOfBirth
+        - addressLine
+        - city
+        - stateCode
+        - postalCode
+        - employmentStatus
+        - yearsEmployed
+        - annualSalary
+        - existingCreditCardCount
+        - identityDocumentType
+        - identityDocumentNumber
+      properties:
+        fullName: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        dateOfBirth: { type: string, format: date }
+        addressLine: { type: string }
+        city: { type: string }
+        stateCode: { type: string }
+        postalCode: { type: string }
+        employmentStatus: { type: string }
+        employerName: { type: string }
+        jobTitle: { type: string }
+        yearsEmployed: { type: integer, minimum: 0 }
+        annualSalary: { type: number, minimum: 0 }
+        existingCreditCardCount: { type: integer, minimum: 0 }
+        identityDocumentType: { type: string, enum: [PASSPORT, NATIONAL_ID, DRIVERS_LICENSE, TAX_ID] }
+        identityDocumentNumber: { type: string }
+    ApiErrorResponse:
+      type: object
+      properties:
+        timestamp: { type: string, format: date-time }
+        status: { type: integer }
+        error: { type: string }
+        message: { type: string }
+        path: { type: string }
+        fieldErrors:
+          type: object
+          additionalProperties: { type: string }

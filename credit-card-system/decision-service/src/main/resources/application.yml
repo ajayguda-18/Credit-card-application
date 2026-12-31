@@ -1,0 +1,18 @@
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: decision-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/decision_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
